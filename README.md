@@ -1,85 +1,106 @@
 # EduBuddy AI — Multi-Agent English Tutor for Underserved Students
 
-> Bài dự thi: **Kaggle x Google — 5-Day AI Agents Intensive Capstone Project**
-> Track: **Good For** (giáo dục / xã hội)
+> Submission for the **Kaggle x Google — 5-Day AI Agents Intensive Capstone Project**
+> Track: **Agents for Good** (education / social impact)
 
-## 1. Vấn đề
+## 1. The problem
 
-Học sinh ở vùng nông thôn, vùng khó khăn tại Việt Nam thường không có điều kiện thuê gia sư
-tiếng Anh riêng. Các em thiếu môi trường luyện tập thường xuyên: sửa lỗi ngữ pháp, học từ vựng,
-và đặc biệt là luyện phản xạ hội thoại — điều mà sách vở khó đáp ứng được.
+Students in rural and low-income areas of Vietnam rarely have access to a private English
+tutor. Textbooks can teach rules, but they cannot correct a student's specific mistake, quiz
+them on the vocabulary they personally struggle with, or hold a live conversation to build
+speaking confidence. This gap widens the education divide between students who can afford
+tutoring and those who cannot.
 
-## 2. Giải pháp
+## 2. The solution
 
-**EduBuddy AI** là một hệ thống **đa tác nhân (multi-agent)** miễn phí, chạy trên trình duyệt,
-đóng vai một "lớp học tiếng Anh 1-kèm-1" thu nhỏ:
+**EduBuddy AI** is a free, browser-based **multi-agent system** that acts as a miniature
+one-on-one English class:
 
-- Một **Orchestrator Agent** đọc yêu cầu của học sinh và điều phối đến đúng chuyên gia
-- Ba **agent chuyên biệt**: Grammar Tutor, Vocab Quiz, Conversation Partner
-- Một **Safety Guardrail Agent** kiểm duyệt mọi câu trả lời trước khi hiển thị — quan trọng vì
-  người dùng là trẻ em/học sinh
+- An **Orchestrator Agent** reads each student message and routes it to the right specialist
+- Three **specialist agents**: Grammar Tutor, Vocab Quiz, and Conversation Partner
+- A **Safety Guardrail Agent** that inspects every reply before it is shown — essential
+  because the users are children and students
 
-Vì sao cần *agent* thay vì 1 prompt lớn duy nhất? Mỗi kỹ năng (sửa ngữ pháp, ra đề quiz, trò
-chuyện) đòi hỏi vai trò, giọng điệu và định dạng đầu ra khác nhau. Tách thành các agent chuyên
-biệt giúp mỗi agent làm tốt đúng một việc, dễ kiểm soát chất lượng và dễ mở rộng thêm agent mới
-(ví dụ: Agent luyện phát âm) mà không phá vỡ các agent hiện có.
+Why agents instead of one big prompt? Correcting grammar, generating quizzes, and holding
+conversations each require a different persona, tone, and output format. Splitting them into
+specialized agents lets each one excel at exactly one job, makes quality easier to control,
+and makes the system easy to extend (e.g. a pronunciation coach agent) without breaking
+existing behavior.
 
-## 3. Kiến trúc
+Note: the app's user interface is intentionally in Vietnamese, since the target users are
+Vietnamese students. This documentation and the demo video are in English.
+
+## 3. Architecture
 
 ```
-Học sinh
+Student
    │
    ▼
-Orchestrator Agent  (phân loại ý định: grammar / quiz / conversation)
+Orchestrator Agent  (intent classification: grammar / quiz / conversation)
    │
-   ├──▶ Grammar Tutor Agent   (sửa lỗi, giải thích ngữ pháp)
-   ├──▶ Vocab Quiz Agent      (tạo câu hỏi, chấm điểm từ vựng)
-   └──▶ Conversation Agent    (luyện hội thoại, dịch song ngữ)
-   │
-   ▼
-Safety Guardrail Agent  (lọc nội dung không phù hợp trước khi trả lời)
+   ├──▶ Grammar Tutor Agent   (finds mistakes, explains simply)
+   ├──▶ Vocab Quiz Agent      (generates and grades questions)
+   └──▶ Conversation Agent    (bilingual conversation practice)
    │
    ▼
-Trả lời hiển thị + ghi log tiến độ học tập
+Safety Guardrail Agent  (blocks inappropriate content before display)
+   │
+   ▼
+Reply shown to student + progress log
 ```
 
-Toàn bộ được đóng gói trong giao diện chat bằng **Gradio**, mô hình nền là **Google Gemini API**
-(`gemini-2.0-flash`).
+Everything is wrapped in a **Gradio** chat interface, powered by the **Google Gemini API**
+(`gemini-2.5-flash` by default, configurable via the `GEMINI_MODEL` environment variable).
 
-## 4. Khái niệm được áp dụng (theo yêu cầu capstone)
+## 4. Course concepts applied (capstone requirements)
 
-| Khái niệm | Áp dụng trong project |
+| Concept | How it is applied |
 |---|---|
-| Hệ thống đa tác nhân | 4 agent độc lập, orchestrator điều phối dựa trên phân loại ý định |
-| Tính năng bảo mật (Guardrails) | Safety Guardrail Agent kiểm tra mọi output trước khi trả về học sinh |
-| Khả năng triển khai | Deploy công khai trên Hugging Face Spaces, không cần đăng nhập |
+| Multi-agent system | 4 independent agents; the orchestrator routes based on intent classification |
+| Security / guardrails | The Safety Guardrail Agent checks every output before it reaches the student |
+| Deployability | Deployed publicly on Hugging Face Spaces, no login required |
 
-## 5. Cài đặt và chạy local
+## 5. Run locally
 
 ```bash
-git clone <your-repo-url>
-cd edubuddy
+git clone https://github.com/haaaarryyyyyyyyy/edubuddy-ai.git
+cd edubuddy-ai
 pip install -r requirements.txt
-export GEMINI_API_KEY="your_api_key_here"   # lấy tại https://aistudio.google.com/apikey
+```
+
+Get a free API key at https://aistudio.google.com/apikey, then set it as an environment
+variable (never hard-code it):
+
+```bash
+# Linux / macOS / Git Bash
+export GEMINI_API_KEY="your_api_key_here"
+
+# Windows PowerShell
+$env:GEMINI_API_KEY="your_api_key_here"
+```
+
+Then run:
+
+```bash
 python app.py
 ```
 
-Mở link `http://127.0.0.1:7860` hiện ra trong terminal.
+Open the `http://127.0.0.1:7860` link shown in the terminal.
 
-## 6. Deploy công khai (Hugging Face Spaces — miễn phí, không cần login để xem)
+## 6. Public deployment (Hugging Face Spaces — free, no login needed for visitors)
 
-1. Tạo tài khoản tại https://huggingface.co (nếu chưa có)
-2. Vào **New Space** → chọn SDK **Gradio** → đặt tên (vd: `edubuddy-ai`)
-3. Upload 3 file: `app.py`, `requirements.txt`, `README.md` (hoặc `git push` repo lên Space)
-4. Vào **Settings → Repository secrets** → thêm secret `GEMINI_API_KEY` với giá trị API key của bạn
-   (⚠️ KHÔNG BAO GIỜ hard-code API key trong `app.py`)
-5. Space sẽ tự build và cho bạn link công khai dạng:
+1. Create an account at https://huggingface.co
+2. Go to **New Space** → choose the **Gradio** SDK → name it (e.g. `edubuddy-ai`)
+3. Upload `app.py` and `requirements.txt`
+4. In **Settings → Variables and secrets**, add a secret named `GEMINI_API_KEY` with your key
+   (⚠️ NEVER hard-code the API key in `app.py`)
+5. The Space builds automatically and gives you a public URL:
    `https://huggingface.co/spaces/<username>/edubuddy-ai`
-6. Dùng link này làm **Project Link** khi nộp bài trên Kaggle
 
-## 7. Giới hạn hiện tại & hướng phát triển
+## 7. Current limitations & future work
 
-- Progress log hiện lưu tạm trong bộ nhớ (mất khi restart) — có thể nâng cấp lưu Firestore/SQLite
-- Guardrail agent dùng chính Gemini để tự kiểm duyệt — có thể thay bằng Google's Content Safety API
-  chuyên dụng để tăng độ tin cậy
-- Có thể bổ sung Agent luyện phát âm (dùng Speech-to-Text) trong phiên bản tiếp theo
+- The progress log is in-memory and resets on restart — a production version would persist it
+  to Firestore/SQLite so teachers could track student growth over time
+- The guardrail currently uses Gemini itself for moderation — a dedicated content-safety API
+  would add another layer of reliability
+- A pronunciation-practice agent (speech-to-text) is a natural next step
